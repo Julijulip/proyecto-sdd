@@ -1,0 +1,105 @@
+{
+  "modelo": "LogisticRegression (scikit-learn)",
+  "dataset": {
+    "nombre": "UCI Student Performance (student-mat)",
+    "autores": "Paulo Cortez & Alice Silva",
+    "licencia": "CC BY 4.0",
+    "url": "https://archive.ics.uci.edu/static/public/320/student+performance.zip",
+    "total_registros": 395,
+    "train_registros": 316,
+    "test_registros": 79,
+    "distribucion_clases": {
+      "aprobo_1": 265,
+      "no_aprobo_0": 130
+    }
+  },
+  "variables": [
+    {
+      "id": "asistencia",
+      "nombre": "Porcentaje de asistencia",
+      "min": 0.0,
+      "max": 100.0,
+      "unidad": "%"
+    },
+    {
+      "id": "calificacion_parcial",
+      "nombre": "Calificación parcial (Corte 1)",
+      "min": 0.0,
+      "max": 5.0,
+      "unidad": "pts"
+    },
+    {
+      "id": "participacion",
+      "nombre": "Participación activa",
+      "min": 0.0,
+      "max": 100.0,
+      "unidad": "%"
+    },
+    {
+      "id": "actividades_entregadas",
+      "nombre": "Actividades entregadas",
+      "min": 0.0,
+      "max": 100.0,
+      "unidad": "%"
+    }
+  ],
+  "parametros_aprendidos": {
+    "intercepto": 1.6783,
+    "coeficientes_estandarizados": {
+      "asistencia": 0.2215,
+      "calificacion_parcial": 2.7981,
+      "participacion": -0.4785,
+      "actividades_entregadas": 0.4295
+    },
+    "medias_referencia": {
+      "asistencia": 92.6139,
+      "calificacion_parcial": 2.735,
+      "participacion": 42.7858,
+      "actividades_entregadas": 78.6541
+    }
+  },
+  "metricas_prueba": {
+    "baseline_accuracy": 0.6709,
+    "accuracy": 0.7975,
+    "precision": 0.9111,
+    "recall_aprobados_1": 0.7736,
+    "recall_riesgo_0": 0.8462,
+    "f1_score": 0.8367,
+    "roc_auc": 0.8741,
+    "matriz_confusion": [
+      [
+        22,
+        4
+      ],
+      [
+        12,
+        41
+      ]
+    ]
+  },
+  "analisis_umbrales": {
+    "0.4": {
+      "accuracy": 0.7975,
+      "recall_aprobados_1": 0.8491,
+      "recall_riesgo_0": 0.6923,
+      "f1_score": 0.8491
+    },
+    "0.5": {
+      "accuracy": 0.7975,
+      "recall_aprobados_1": 0.7736,
+      "recall_riesgo_0": 0.8462,
+      "f1_score": 0.8367
+    },
+    "0.6": {
+      "accuracy": 0.7975,
+      "recall_aprobados_1": 0.7736,
+      "recall_riesgo_0": 0.8462,
+      "f1_score": 0.8367
+    }
+  },
+  "limitaciones": [
+    "Los indicadores de participación y entregas fueron derivados de variables de hábitos de estudio e historial previo del dataset UCI.",
+    "El conjunto de datos proviene de educación secundaria portuguesa (395 registros); las probabilidades son orientadoras y deben calibrarse si se dispone de datos propios del SENA."
+  ],
+  "fecha_entrenamiento": "2026-12-01T01:47:16.120329+00:00"
+}
