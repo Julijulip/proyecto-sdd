@@ -1,5 +1,4 @@
-const rawBase = (import.meta.env.VITE_API_URL || "https://proyecto-sdd.onrender.com/api/v1").replace(/\/+$/, "");
-const API_BASE = rawBase.endsWith("/api/v1") ? rawBase : `${rawBase}/api/v1`;
+const API_BASE = "https://proyecto-sdd.onrender.com/api/v1";
 
 export async function fetchModelInfo() {
   const res = await fetch(`${API_BASE}/model-info`);
