@@ -1,4 +1,4 @@
-import io
+﻿import io
 import json
 import urllib.request
 import zipfile
@@ -54,11 +54,19 @@ def prepare_features(df: pd.DataFrame) -> pd.DataFrame:
     calificacion_parcial = np.round((df["G1"] / 20.0) * 5.0, 2)
 
     study_norm = (df["studytime"] - 1) / 3.0
-    activities_num = (df["activities"] == "yes").astype(float)
-    failures_penalty = np.clip(df["failures"] * 0.15, 0.0, 0.45)
+    higher_edu_goal = (df["higher"] == "yes").astype(float)
+    famsup_num = (df["famsup"] == "yes").astype(float)
+    failures_penalty = np.clip(df["failures"] * 0.18, 0.0, 0.54)
 
-    participacion_pct = np.round(np.clip((0.5 * study_norm + 0.5 * activities_num) * 100.0, 0.0, 100.0), 1)
-    actividades_entregadas_pct = np.round(np.clip((0.75 + 0.25 * study_norm - failures_penalty) * 100.0, 0.0, 100.0), 1)
+    # Indicadores desacoplados para evitar multicolinealidad
+    participacion_pct = np.round(
+        np.clip((0.55 * higher_edu_goal + 0.25 * study_norm + 0.20 * famsup_num) * 100.0, 0.0, 100.0),
+        1,
+    )
+    actividades_entregadas_pct = np.round(
+        np.clip((0.72 + 0.28 * study_norm - failures_penalty) * 100.0, 0.0, 100.0),
+        1,
+    )
 
     processed = pd.DataFrame({
         "asistencia": np.round(asistencia_pct, 1),
@@ -90,7 +98,7 @@ def main():
     pipeline = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("scaler", StandardScaler()),
-        ("classifier", LogisticRegression(random_state=42, max_iter=1000)),
+        ("classifier", LogisticRegression(C=0.5, random_state=42, max_iter=1000)),
     ])
     pipeline.fit(X_train, y_train)
 
@@ -153,7 +161,7 @@ def main():
         },
         "analisis_umbrales": thresholds_analysis,
         "limitaciones": [
-            "Los indicadores de participación y entregas fueron derivados de variables de hábitos de estudio e historial previo del dataset UCI.",
+            "Los indicadores de participación y entregas fueron derivados de variables de hábitos de estudio, motivación académica e historial previo del dataset UCI.",
             "El conjunto de datos proviene de educación secundaria portuguesa (395 registros); las probabilidades son orientadoras y deben calibrarse si se dispone de datos propios del SENA."
         ],
         "fecha_entrenamiento": datetime.now(timezone.utc).isoformat(),
@@ -164,6 +172,7 @@ def main():
         json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     print("Entrenamiento completado con éxito.")
+    print("Coeficientes:", json.dumps(metadata["parametros_aprendidos"]["coeficientes_estandarizados"], indent=2))
     print("Métricas reales en prueba:", json.dumps(metadata["metricas_prueba"], indent=2))
 
 
