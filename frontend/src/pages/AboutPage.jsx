@@ -1,8 +1,7 @@
-﻿export default function AboutPage() {
+export default function AboutPage() {
   const team = [
     { name: "Juliana Diaz", role: "Aprendiz ADSO • Análisis, Especificación SDD y UX" },
-    { name: "John Sebastian Contreras", role: "Aprendiz ADSO • Ciencia de Datos y Validación ML" },
-    { name: "Camilo Ruiz López", role: "Aprendiz ADSO • Arquitectura Full Stack e Integración" },
+    { name: "John Sebastian Contreras", role: "Aprendiz ADSO • Ciencia de Datos y Desarrollo Full Stack" },
   ];
 
   return (
@@ -17,7 +16,7 @@
         </p>
       </div>
 
-      <div className="grid-3">
+      <div className="grid-2">
         {team.map((member) => (
           <div key={member.name} className="card">
             <h3>{member.name}</h3>
