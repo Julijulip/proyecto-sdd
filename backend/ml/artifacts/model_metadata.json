@@ -101,5 +101,5 @@
     "Los indicadores de participación y entregas fueron derivados de variables de hábitos de estudio e historial previo del dataset UCI.",
     "El conjunto de datos proviene de educación secundaria portuguesa (395 registros); las probabilidades son orientadoras y deben calibrarse si se dispone de datos propios del SENA."
   ],
-  "fecha_entrenamiento": "2026-12-01T01:47:16.120329+00:00"
+  "fecha_entrenamiento": "2026-12-01T12:23:42.504612+00:00"
 }

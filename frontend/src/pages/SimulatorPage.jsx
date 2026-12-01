@@ -1,120 +1,179 @@
-﻿import { useState } from "react";
-import { Plus, Trash2, Calculator } from "lucide-react";
-import { calculateGradeSimulation } from "../utils/gradeCalculator";
+import { useState } from "react";
+import { calculateGradeProjection } from "../utils/gradeCalculator";
 
 export default function SimulatorPage() {
-  const [minGrade, setMinGrade] = useState(0.0);
-  const [maxGrade, setMaxGrade] = useState(5.0);
-  const [passingGrade, setPassingGrade] = useState(3.0);
-  const [simulatedFuture, setSimulatedFuture] = useState("3.5");
-  const [grades, setGrades] = useState([
-    { id: 1, name: "Corte 1 / Parciales", score: 2.8, weight: 60 },
+  const [minPassing, setMinPassing] = useState(3.0);
+  const [targetGrade, setTargetGrade] = useState(3.5);
+  const [cuts, setCuts] = useState([
+    { id: 1, name: "Evaluación 1", grade: 2.8, weight: 60 },
   ]);
 
-  const addRow = () => {
-    setGrades((prev) => [...prev, { id: Date.now(), name: `Evaluación ${prev.length + 1}`, score: 3.0, weight: 10 }]);
+  const addCut = () => {
+    const nextNumber = cuts.length + 1;
+    setCuts([
+      ...cuts,
+      { id: Date.now(), name: `Evaluación ${nextNumber}`, grade: 3.0, weight: 10 },
+    ]);
   };
 
-  const removeRow = (id) => {
-    if (grades.length > 1) setGrades((prev) => prev.filter((g) => g.id !== id));
+  const updateCut = (id, field, value) => {
+    setCuts(cuts.map((c) => (c.id === id ? { ...c, [field]: value } : c)));
   };
 
-  const updateRow = (id, field, value) => {
-    setGrades((prev) => prev.map((g) => (g.id === id ? { ...g, [field]: value } : g)));
+  const removeCut = (id) => {
+    if (cuts.length <= 1) return;
+    const filtered = cuts.filter((c) => c.id !== id);
+    const reindexed = filtered.map((c, idx) =>
+      /^Evaluación \d+$/.test(c.name) ? { ...c, name: `Evaluación ${idx + 1}` } : c
+    );
+    setCuts(reindexed);
   };
 
-  const sim = calculateGradeSimulation(grades, Number(minGrade), Number(maxGrade), Number(passingGrade), simulatedFuture);
+  const result = calculateGradeProjection(cuts, minPassing, targetGrade);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
       <div>
-        <span className="badge badge-math">Cálculo Matemático Determinista • No es IA</span>
-        <h2 style={{ marginTop: "0.4rem" }}>Simulador de Calificaciones Ponderadas</h2>
+        <span className="badge badge-math">Módulo Determinista • Aritmética Ponderada Exacta</span>
+        <h2 style={{ marginTop: "0.4rem" }}>Simulador de Calificaciones y Meta Académica</h2>
         <p style={{ color: "var(--text-muted)" }}>
-          Registra tus evaluaciones actuales y su porcentaje para calcular exactamente cuánto necesitas para aprobar.
+          Calcula con precisión matemática cuánto necesitas obtener en tus evaluaciones pendientes para alcanzar la nota aprobatoria.
         </p>
-      </div>
-
-      <div className="card">
-        <h4 style={{ marginBottom: "0.85rem" }}>Configuración de Escala Académica</h4>
-        <div className="grid-3">
-          <div>
-            <label className="form-label">Nota mínima escala</label>
-            <input className="input mono" type="number" step="0.1" value={minGrade} onChange={(e) => setMinGrade(e.target.value)} />
-          </div>
-          <div>
-            <label className="form-label">Nota máxima escala</label>
-            <input className="input mono" type="number" step="0.1" value={maxGrade} onChange={(e) => setMaxGrade(e.target.value)} />
-          </div>
-          <div>
-            <label className="form-label">Nota mínima aprobación</label>
-            <input className="input mono" type="number" step="0.1" value={passingGrade} onChange={(e) => setPassingGrade(e.target.value)} />
-          </div>
-        </div>
       </div>
 
       <div className="grid-2">
         <div className="card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
             <h3>Evaluaciones Registradas</h3>
-            <button className="btn btn-outline" onClick={addRow}><Plus size={16} /> Agregar corte</button>
+            <button className="btn btn-outline" onClick={addCut}>+ Agregar corte</button>
           </div>
 
-          {grades.map((item) => (
-            <div key={item.id} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr auto", gap: "0.5rem", marginBottom: "0.65rem", alignItems: "center" }}>
-              <input className="input" value={item.name} onChange={(e) => updateRow(item.id, "name", e.target.value)} placeholder="Nombre" />
-              <input className="input mono" type="number" step="0.1" value={item.score} onChange={(e) => updateRow(item.id, "score", e.target.value)} title="Nota" />
-              <input className="input mono" type="number" step="1" value={item.weight} onChange={(e) => updateRow(item.id, "weight", e.target.value)} title="Porcentaje %" />
-              <button className="btn btn-outline" onClick={() => removeRow(item.id)} aria-label="Eliminar"><Trash2 size={15} /></button>
+          <div className="grid-2" style={{ marginBottom: "1rem" }}>
+            <div>
+              <label style={{ fontSize: "0.85rem", fontWeight: 600 }}>Nota mínima aprobatoria</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="5"
+                value={minPassing}
+                onChange={(e) => setMinPassing(Number(e.target.value))}
+                style={{ width: "100%", padding: "0.5rem", marginTop: "0.3rem", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)" }}
+              />
             </div>
-          ))}
+            <div>
+              <label style={{ fontSize: "0.85rem", fontWeight: 600 }}>Simular nota futura (0.0 - 5.0)</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="5"
+                value={targetGrade}
+                onChange={(e) => setTargetGrade(Number(e.target.value))}
+                style={{ width: "100%", padding: "0.5rem", marginTop: "0.3rem", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)" }}
+              />
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+            {cuts.map((cut) => (
+              <div key={cut.id} style={{ padding: "0.85rem", borderRadius: "10px", border: "1px solid var(--border)", display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr auto", gap: "0.6rem", alignItems: "end" }}>
+                <div>
+                  <label style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>Evaluación</label>
+                  <input
+                    type="text"
+                    value={cut.name}
+                    onChange={(e) => updateCut(cut.id, "name", e.target.value)}
+                    style={{ width: "100%", padding: "0.45rem", borderRadius: "6px", border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>Nota (0-5)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="5"
+                    value={cut.grade}
+                    onChange={(e) => updateCut(cut.id, "grade", Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.45rem", borderRadius: "6px", border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>Peso (%)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={cut.weight}
+                    onChange={(e) => updateCut(cut.id, "weight", Number(e.target.value))}
+                    style={{ width: "100%", padding: "0.45rem", borderRadius: "6px", border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)" }}
+                  />
+                </div>
+                <button
+                  onClick={() => removeCut(cut.id)}
+                  disabled={cuts.length <= 1}
+                  title="Eliminar corte"
+                  style={{ padding: "0.45rem 0.65rem", borderRadius: "6px", border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: cuts.length <= 1 ? "not-allowed" : "pointer" }}
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="card">
-          <h3 style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
-            <Calculator size={18} /> Resultado Matemático
-          </h3>
-
-          {sim.error ? (
-            <div className="alert-box warn">{sim.error}</div>
-          ) : (
-            <>
-              <div className={`alert-box ${sim.status === "impossible" || sim.status === "failed_complete" ? "warn" : "success"}`} style={{ marginBottom: "1rem" }}>
-                <strong>{sim.statusMessage}</strong>
+        <div className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "1rem" }}>
+          <div>
+            <h3 style={{ marginBottom: "1rem" }}>Proyección Matemática Exacta</h3>
+            {result.error ? (
+              <div style={{ padding: "1rem", borderRadius: "10px", background: "rgba(217, 119, 6, 0.12)", borderLeft: "4px solid var(--warning)" }}>
+                {result.error}
               </div>
-
-              <table>
-                <tbody>
-                  <tr><td>Porcentaje evaluado</td><td className="mono">{sim.evaluatedWeight}%</td></tr>
-                  <tr><td>Porcentaje pendiente</td><td className="mono">{sim.pendingWeight}%</td></tr>
-                  <tr><td>Promedio ponderado actual</td><td className="mono">{sim.currentWeightedAvg.toFixed(2)}</td></tr>
-                  <tr><td>Puntos acumulados</td><td className="mono">{sim.accumulatedPoints.toFixed(2)} / {passingGrade}</td></tr>
-                  {sim.neededAverage !== null && (
-                    <tr><td><strong>Promedio necesario restante</strong></td><td className="mono"><strong>{sim.neededAverage.toFixed(2)}</strong></td></tr>
-                  )}
-                </tbody>
-              </table>
-
-              {sim.pendingWeight > 0 && (
-                <div style={{ marginTop: "1.2rem", paddingTop: "1rem", borderTop: "1px solid var(--border)" }}>
-                  <label className="form-label">
-                    <span>Simular nota futura en el {sim.pendingWeight}% restante:</span>
-                    <span className="mono">{simulatedFuture}</span>
-                  </label>
-                  <input
-                    type="range" min={minGrade} max={maxGrade} step="0.1"
-                    value={simulatedFuture} onChange={(e) => setSimulatedFuture(e.target.value)}
-                  />
-                  {sim.projectedFinal !== null && (
-                    <p style={{ marginTop: "0.5rem" }}>
-                      Nota final proyectada: <strong className="mono">{sim.projectedFinal.toFixed(2)}</strong>{" "}
-                      ({sim.projectedFinal >= Number(passingGrade) ? "Aprobaría" : "No alcanzaría la mínima"})
-                    </p>
-                  )}
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                <div className="grid-2">
+                  <div style={{ padding: "0.9rem", borderRadius: "10px", background: "var(--bg)", border: "1px solid var(--border)" }}>
+                    <div style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>Porcentaje evaluado</div>
+                    <div style={{ fontSize: "1.4rem", fontWeight: 700 }}>{result.evaluatedWeight}%</div>
+                    <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Restante: {result.remainingWeight}%</div>
+                  </div>
+                  <div style={{ padding: "0.9rem", borderRadius: "10px", background: "var(--bg)", border: "1px solid var(--border)" }}>
+                    <div style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>Puntos acumulados</div>
+                    <div style={{ fontSize: "1.4rem", fontWeight: 700 }}>{result.accumulatedPoints}</div>
+                    <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Meta mínima: {minPassing.toFixed(1)}</div>
+                  </div>
                 </div>
-              )}
-            </>
-          )}
+
+                {result.remainingWeight > 0 ? (
+                  <div style={{ padding: "1.1rem", borderRadius: "12px", background: result.achievable ? "rgba(5, 150, 105, 0.1)" : "rgba(217, 119, 6, 0.12)", borderLeft: `4px solid ${result.achievable ? "var(--secondary)" : "var(--warning)"}` }}>
+                    <div style={{ fontSize: "0.88rem", fontWeight: 600 }}>Promedio necesario en el {result.remainingWeight}% restante:</div>
+                    <div style={{ fontSize: "2rem", fontWeight: 800, margin: "0.25rem 0" }}>
+                      {result.requiredAverage > 0 ? result.requiredAverage.toFixed(2) : "0.00"} / 5.0
+                    </div>
+                    <p style={{ fontSize: "0.88rem", color: "var(--text-muted)" }}>{result.statusMessage}</p>
+                  </div>
+                ) : (
+                  <div style={{ padding: "1.1rem", borderRadius: "12px", background: "rgba(30, 64, 175, 0.1)", borderLeft: "4px solid var(--primary)" }}>
+                    <div style={{ fontSize: "0.88rem", fontWeight: 600 }}>Nota Final Definitiva (100% evaluado):</div>
+                    <div style={{ fontSize: "2rem", fontWeight: 800, margin: "0.25rem 0" }}>{result.accumulatedPoints.toFixed(2)} / 5.0</div>
+                    <p style={{ fontSize: "0.88rem", color: "var(--text-muted)" }}>{result.statusMessage}</p>
+                  </div>
+                )}
+
+                {result.remainingWeight > 0 && (
+                  <div style={{ padding: "0.9rem", borderRadius: "10px", background: "var(--bg)", border: "1px solid var(--border)" }}>
+                    <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                      Si obtienes <strong>{targetGrade.toFixed(1)}</strong> en el {result.remainingWeight}% restante, tu nota final será:
+                    </div>
+                    <div style={{ fontSize: "1.35rem", fontWeight: 700, marginTop: "0.25rem", color: result.projectedFinal >= minPassing ? "var(--secondary)" : "var(--warning)" }}>
+                      {result.projectedFinal.toFixed(2)} ({result.projectedFinal >= minPassing ? "Aprobaría" : "Requeriría mayor nota"})
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
