@@ -98,7 +98,7 @@ def main():
     pipeline = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("scaler", StandardScaler()),
-        ("classifier", LogisticRegression(C=0.5, random_state=42, max_iter=1000)),
+        ("classifier", LogisticRegression(C=0.05, random_state=42, max_iter=1000)),
     ])
     pipeline.fit(X_train, y_train)
 

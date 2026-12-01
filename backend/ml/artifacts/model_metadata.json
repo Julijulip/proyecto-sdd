@@ -44,12 +44,12 @@
     }
   ],
   "parametros_aprendidos": {
-    "intercepto": 1.5177,
+    "intercepto": 1.0089,
     "coeficientes_estandarizados": {
-      "asistencia": 0.2223,
-      "calificacion_parcial": 2.5019,
-      "participacion": -0.0479,
-      "actividades_entregadas": 0.2837
+      "asistencia": 0.1417,
+      "calificacion_parcial": 1.3241,
+      "participacion": 0.0138,
+      "actividades_entregadas": 0.2982
     },
     "medias_referencia": {
       "asistencia": 92.6139,
@@ -60,46 +60,46 @@
   },
   "metricas_prueba": {
     "baseline_accuracy": 0.6709,
-    "accuracy": 0.8101,
-    "precision": 0.8958,
-    "recall_aprobados_1": 0.8113,
-    "recall_riesgo_0": 0.8077,
-    "f1_score": 0.8515,
-    "roc_auc": 0.8988,
+    "accuracy": 0.8228,
+    "precision": 0.8824,
+    "recall_aprobados_1": 0.8491,
+    "recall_riesgo_0": 0.7692,
+    "f1_score": 0.8654,
+    "roc_auc": 0.8872,
     "matriz_confusion": [
       [
-        21,
-        5
+        20,
+        6
       ],
       [
-        10,
-        43
+        8,
+        45
       ]
     ]
   },
   "analisis_umbrales": {
     "0.4": {
-      "accuracy": 0.8228,
-      "recall_aprobados_1": 0.8302,
-      "recall_riesgo_0": 0.8077,
-      "f1_score": 0.8627
+      "accuracy": 0.7848,
+      "recall_aprobados_1": 0.9623,
+      "recall_riesgo_0": 0.4231,
+      "f1_score": 0.8571
     },
     "0.5": {
-      "accuracy": 0.8101,
-      "recall_aprobados_1": 0.8113,
-      "recall_riesgo_0": 0.8077,
-      "f1_score": 0.8515
+      "accuracy": 0.8228,
+      "recall_aprobados_1": 0.8491,
+      "recall_riesgo_0": 0.7692,
+      "f1_score": 0.8654
     },
     "0.6": {
       "accuracy": 0.7722,
-      "recall_aprobados_1": 0.7358,
-      "recall_riesgo_0": 0.8462,
-      "f1_score": 0.8125
+      "recall_aprobados_1": 0.7547,
+      "recall_riesgo_0": 0.8077,
+      "f1_score": 0.8163
     }
   },
   "limitaciones": [
     "Los indicadores de participación y entregas fueron derivados de variables de hábitos de estudio, motivación académica e historial previo del dataset UCI.",
     "El conjunto de datos proviene de educación secundaria portuguesa (395 registros); las probabilidades son orientadoras y deben calibrarse si se dispone de datos propios del SENA."
   ],
-  "fecha_entrenamiento": "2026-12-01T12:30:49.231368+00:00"
+  "fecha_entrenamiento": "2026-12-01T12:32:38.517632+00:00"
 }
