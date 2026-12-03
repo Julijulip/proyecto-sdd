@@ -1,82 +1,74 @@
-﻿export function calculateGradeSimulation(grades, minGrade = 0.0, maxGrade = 5.0, passingGrade = 3.0, simulatedFuture = null) {
-  const validItems = grades.filter((g) => g.weight !== "" && !isNaN(Number(g.weight)));
+﻿export function calculateGradeProjection(cuts, minPassing = 3.0, targetGrade = 3.5) {
+  if (!Array.isArray(cuts) || cuts.length === 0) {
+    return { error: "Agrega al menos una evaluación para calcular." };
+  }
 
   let evaluatedWeight = 0;
   let accumulatedPoints = 0;
 
-  for (const item of validItems) {
-    const score = Number(item.score);
-    const weight = Number(item.weight);
+  for (const cut of cuts) {
+    const grade = Number(cut.grade);
+    const weight = Number(cut.weight);
 
-    if (weight < 0 || weight > 100) {
-      return { error: "Los porcentajes deben estar entre 0% y 100%." };
+    if (Number.isNaN(grade) || grade < 0 || grade > 5) {
+      return { error: `La nota de "${cut.name}" debe estar entre 0.0 y 5.0.` };
     }
-    if (score < minGrade || score > maxGrade) {
-      return { error: `Todas las calificaciones deben estar entre ${minGrade} y ${maxGrade}.` };
+    if (Number.isNaN(weight) || weight <= 0 || weight > 100) {
+      return { error: `El peso de "${cut.name}" debe estar entre 1% y 100%.` };
     }
 
     evaluatedWeight += weight;
-    accumulatedPoints += score * (weight / 100);
+    accumulatedPoints += grade * (weight / 100);
   }
-
-  evaluatedWeight = Math.round(evaluatedWeight * 100) / 100;
-  accumulatedPoints = Math.round(accumulatedPoints * 1000) / 1000;
 
   if (evaluatedWeight > 100) {
-    return { error: `La suma de porcentajes (${evaluatedWeight}%) supera el 100% permitido.` };
+    return {
+      error: `La suma de los porcentajes evaluados (${evaluatedWeight}%) supera el 100%. Ajusta los pesos.`,
+    };
   }
 
-  const pendingWeight = Math.round((100 - evaluatedWeight) * 100) / 100;
-  const currentWeightedAvg = evaluatedWeight > 0
-    ? Math.round((accumulatedPoints / (evaluatedWeight / 100)) * 100) / 100
-    : 0;
+  const remainingWeight = Number((100 - evaluatedWeight).toFixed(2));
+  const accumulatedRounded = Number(accumulatedPoints.toFixed(2));
 
-  const missingPoints = Math.max(0, Math.round((passingGrade - accumulatedPoints) * 1000) / 1000);
+  if (remainingWeight === 0) {
+    const passed = accumulatedRounded >= minPassing;
+    return {
+      error: null,
+      evaluatedWeight,
+      remainingWeight: 0,
+      accumulatedPoints: accumulatedRounded,
+      requiredAverage: 0,
+      achievable: passed,
+      projectedFinal: accumulatedRounded,
+      statusMessage: passed
+        ? `¡Felicitaciones! Ya alcanzaste la nota mínima aprobatoria (${minPassing.toFixed(1)}).`
+        : `Con el 100% evaluado, faltaron ${(minPassing - accumulatedRounded).toFixed(2)} puntos para llegar a ${minPassing.toFixed(1)}.`,
+    };
+  }
 
-  let neededAverage = null;
-  let status = "in_progress";
+  const remainingFraction = remainingWeight / 100;
+  const neededPoints = minPassing - accumulatedPoints;
+  const requiredAverage = neededPoints <= 0 ? 0 : neededPoints / remainingFraction;
+  const achievable = requiredAverage <= 5.0;
+  const projectedFinal = accumulatedPoints + Number(targetGrade) * remainingFraction;
+
   let statusMessage = "";
-
-  if (pendingWeight === 0) {
-    status = accumulatedPoints >= passingGrade ? "passed_complete" : "failed_complete";
-    statusMessage = accumulatedPoints >= passingGrade
-      ? `¡Felicitaciones! Completaste el 100% con nota final de ${accumulatedPoints.toFixed(2)}.`
-      : `Evaluación completada al 100%. Nota final: ${accumulatedPoints.toFixed(2)} (mínima: ${passingGrade}).`;
+  if (requiredAverage <= 0) {
+    statusMessage = `Ya aseguraste la nota mínima (${minPassing.toFixed(1)}) con tus puntos actuales.`;
+  } else if (achievable) {
+    statusMessage = `Necesitas mantener un promedio mínimo de ${requiredAverage.toFixed(2)} en las evaluaciones restantes.`;
   } else {
-    const rawNeeded = (passingGrade - accumulatedPoints) / (pendingWeight / 100);
-    neededAverage = Math.round(rawNeeded * 100) / 100;
-
-    if (neededAverage <= minGrade) {
-      neededAverage = minGrade;
-      status = "already_passed";
-      statusMessage = `¡Meta asegurada! Ya acumulaste ${accumulatedPoints.toFixed(2)} puntos y superas la nota mínima (${passingGrade}).`;
-    } else if (neededAverage > maxGrade) {
-      status = "impossible";
-      statusMessage = `Con el ${pendingWeight}% restante necesitarías ${neededAverage.toFixed(2)}, lo cual supera la nota máxima (${maxGrade}). Consulta con tu docente sobre planes de mejoramiento.`;
-    } else {
-      status = "achievable";
-      statusMessage = `Necesitas un promedio mínimo de ${neededAverage.toFixed(2)} en el ${pendingWeight}% restante para aprobar con ${passingGrade}.`;
-    }
-  }
-
-  let projectedFinal = null;
-  if (simulatedFuture !== null && simulatedFuture !== "" && pendingWeight > 0) {
-    const simVal = Number(simulatedFuture);
-    if (simVal >= minGrade && simVal <= maxGrade) {
-      projectedFinal = Math.round((accumulatedPoints + simVal * (pendingWeight / 100)) * 100) / 100;
-    }
+    statusMessage = `Matemáticamente requiere ${requiredAverage.toFixed(2)} (supera el máximo de 5.0). Consulta opciones de habilitación o refuerzo.`;
   }
 
   return {
     error: null,
     evaluatedWeight,
-    pendingWeight,
-    accumulatedPoints,
-    currentWeightedAvg,
-    missingPoints,
-    neededAverage,
-    status,
-    statusMessage,
+    remainingWeight,
+    accumulatedPoints: accumulatedRounded,
+    requiredAverage,
+    achievable,
     projectedFinal,
+    statusMessage,
   };
 }
